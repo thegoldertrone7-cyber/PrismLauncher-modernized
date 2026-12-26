@@ -40,7 +40,8 @@ sha256sums=('SKIP')
 
 prepare() {
     cd "${srcdir}/${pkgname}"
-    git submodule update --init --recursive
+    # Only libnbtplusplus is needed for Linux builds; cmake/vcpkg is Windows/macOS only.
+    git submodule update --init --recursive libraries/libnbtplusplus
 }
 
 build() {

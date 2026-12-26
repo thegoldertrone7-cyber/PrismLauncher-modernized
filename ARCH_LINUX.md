@@ -29,7 +29,7 @@ cd PrismLauncher-modernized/packaging/arch
 makepkg -si
 ```
 
-`makepkg` fetches the tagged source tarball and initializes the `libnbtplusplus` and `vcpkg` submodules in `prepare()`. You can also hand the PKGBUILD to an AUR helper such as `yay -U PKGBUILD` or `paru -U PKGBUILD`.
+`makepkg` fetches the tagged source and initializes the `libnbtplusplus` submodule in `prepare()` (the `vcpkg` submodule is only used for Windows/macOS builds, so it is skipped). You can also hand the PKGBUILD to an AUR helper such as `yay -U PKGBUILD` or `paru -U PKGBUILD`.
 
 After installation, start it with `prismlauncher` or from your application menu ("Prism Launcher").
 
