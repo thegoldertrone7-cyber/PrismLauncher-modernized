@@ -51,8 +51,8 @@ if ! command -v pacman >/dev/null || ! command -v makepkg >/dev/null; then
 fi
 
 # Prefer a PKGBUILD from the current checkout when run from inside the repo.
-if [[ -f ./packaging/arch/PKGBUILD ]]; then
-    PKGBUILD_DIR="$(pwd)/packaging/arch"
+if [[ -f ./PKGBUILD ]]; then
+    PKGBUILD_DIR="$(pwd)"
 else
     mkdir -p "$WORKDIR"
     if [[ -d "${WORKDIR}/.git" ]]; then
@@ -60,7 +60,7 @@ else
     else
         git clone --depth 1 "$REPO" "$WORKDIR"
     fi
-    PKGBUILD_DIR="${WORKDIR}/packaging/arch"
+    PKGBUILD_DIR="$WORKDIR"
 fi
 
 if (( ! SKIP_DEPS )); then

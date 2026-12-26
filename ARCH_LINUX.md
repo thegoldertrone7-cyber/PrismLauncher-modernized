@@ -1,31 +1,31 @@
 # Arch Linux / CachyOS installation
 
-`packaging/arch/PKGBUILD` builds and installs this fork with `makepkg`. It provides and conflicts with the stock `prismlauncher` package, so it cleanly replaces the system Prism Launcher (same `prismlauncher` binary and desktop entry).
+The [`PKGBUILD`](PKGBUILD) and [`install-arch.sh`](install-arch.sh) live at the repository root. The package provides and conflicts with the stock `prismlauncher` package, so it cleanly replaces the system Prism Launcher (same `prismlauncher` binary and desktop entry).
 
 ## Quick install (Arch Linux or CachyOS)
 
 One command, as your normal user (not root):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/thegoldertrone7-cyber/PrismLauncher-modernized/main/packaging/arch/install-arch.sh | bash
+curl -fsSL https://raw.githubusercontent.com/thegoldertrone7-cyber/PrismLauncher-modernized/main/install-arch.sh | bash
 ```
 
 Or download and inspect it first:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/thegoldertrone7-cyber/PrismLauncher-modernized/main/packaging/arch/install-arch.sh
+curl -fsSLO https://raw.githubusercontent.com/thegoldertrone7-cyber/PrismLauncher-modernized/main/install-arch.sh
 chmod +x install-arch.sh
 ./install-arch.sh --help
 ./install-arch.sh
 ```
 
-The script installs `base-devel` if needed, clones the repository to `~/.cache/prismlauncher-modernized`, and runs `makepkg -si` (which resolves all dependencies via pacman). Pass `-- --noconfirm` to skip confirmation prompts.
+The script installs `base-devel` if needed, clones the repository to `~/.cache/prismlauncher-modernized`, and runs `makepkg -si` in the directory containing `PKGBUILD` (which resolves all dependencies via pacman). Pass `-- --noconfirm` to skip confirmation prompts.
 
 ## Build from a local checkout
 
 ```bash
 git clone --recurse-submodules https://github.com/thegoldertrone7-cyber/PrismLauncher-modernized.git
-cd PrismLauncher-modernized/packaging/arch
+cd PrismLauncher-modernized
 makepkg -si
 ```
 

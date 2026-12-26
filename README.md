@@ -15,7 +15,7 @@
 
 This fork of Prism Launcher (`develop`) adds a modern flat/rounded Qt Fusion stylesheet, Catppuccin themes, animated views, and refreshed instance/log UI styling.
 
-- **Arch Linux / CachyOS (including Hyprland):** see [ARCH_LINUX.md](ARCH_LINUX.md) for the `PKGBUILD` and one-command installer (`packaging/arch/install-arch.sh`).
+- **Arch Linux / CachyOS (including Hyprland):** see [ARCH_LINUX.md](ARCH_LINUX.md), or run [`install-arch.sh`](install-arch.sh) / build with the root [`PKGBUILD`](PKGBUILD).
 
 ## Installation
 
