@@ -2,6 +2,15 @@ name: Release AppImage
 
 on:
   workflow_dispatch:
+    inputs:
+      arch:
+        description: Architecture to build (all, x86_64, or aarch64)
+        type: choice
+        default: all
+        options:
+          - all
+          - x86_64
+          - aarch64
   push:
     tags:
       - 'v*'
@@ -34,6 +43,10 @@ jobs:
           - runner: ubuntu-24.04-arm
             arch: aarch64
             triplet: arm64-linux
+        exclude: >-
+          ${{ github.event_name == 'workflow_dispatch' && inputs.arch == 'x86_64' && '[{"arch":"aarch64"}]'
+             || github.event_name == 'workflow_dispatch' && inputs.arch == 'aarch64' && '[{"arch":"x86_64"}]'
+             || '[]' }}
     env:
       GH_TOKEN: ${{ github.token }}
       VCPKG_HOST_TRIPLET: ${{ matrix.triplet }}
@@ -52,10 +65,11 @@ jobs:
             ca-certificates curl git dpkg-dev ninja-build pkg-config scdoc \
             libfuse2 gamemode-dev libxcb-cursor-dev
 
+      # aqtinstall needs Python >= 3.14 for correct 7z handling on arm64 (aqtinstall#1042)
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.15'
 
       - name: Install Qt 6.11.2
         uses: jurplel/install-qt-action@v4
