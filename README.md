@@ -15,6 +15,7 @@
 
 This fork of Prism Launcher (`develop`) adds a modern flat/rounded Qt Fusion stylesheet, Catppuccin themes, animated views, and refreshed instance/log UI styling.
 
+- **Ready-to-run Linux AppImage:** download from the [Releases](https://github.com/thegoldertrone7-cyber/PrismLauncher-modernized/releases) page (`x86_64` and `aarch64`), then `chmod +x PrismLauncher-modernized-Linux-*.AppImage && ./PrismLauncher-modernized-Linux-*.AppImage`.
 - **Arch Linux / CachyOS (including Hyprland):** see [ARCH_LINUX.md](ARCH_LINUX.md), or run [`install-arch.sh`](install-arch.sh) / build with the root [`PKGBUILD`](PKGBUILD).
 
 ## Installation

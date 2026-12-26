@@ -2,6 +2,17 @@
 
 The [`PKGBUILD`](PKGBUILD) and [`install-arch.sh`](install-arch.sh) live at the repository root. The package provides and conflicts with the stock `prismlauncher` package, so it cleanly replaces the system Prism Launcher (same `prismlauncher` binary and desktop entry).
 
+## Option 0: Download the AppImage (no build required)
+
+Grab `PrismLauncher-modernized-Linux-x86_64.AppImage` (or `aarch64`) from the [Releases](https://github.com/thegoldertrone7-cyber/PrismLauncher-modernized/releases) page:
+
+```bash
+chmod +x PrismLauncher-modernized-Linux-x86_64.AppImage
+./PrismLauncher-modernized-Linux-x86_64.AppImage
+```
+
+On CachyOS/Hyprland, if FUSE2 isn't installed, install `fuse2` or run with `./PrismLauncher-modernized-Linux-x86_64.AppImage --appimage-extract-and-run`. For native Wayland, set `QT_QPA_PLATFORM=wayland`.
+
 ## Quick install (Arch Linux or CachyOS)
 
 One command, as your normal user (not root):

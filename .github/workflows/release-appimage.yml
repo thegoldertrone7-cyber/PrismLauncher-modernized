@@ -1,0 +1,150 @@
+name: Release AppImage
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+concurrency:
+  group: release-appimage-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUILD_TYPE: Release
+  BUILD_PLATFORM: modernized
+  ARTIFACT_NAME: Linux
+  INSTALL_APPIMAGE_DIR: install-appdir
+
+jobs:
+  build:
+    name: Build AppImage (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+            triplet: x64-linux
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+            triplet: arm64-linux
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VCPKG_HOST_TRIPLET: ${{ matrix.triplet }}
+      VCPKG_TARGET_TRIPLET: ${{ matrix.triplet }}
+
+    steps:
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates curl git dpkg-dev ninja-build pkg-config scdoc \
+            libfuse2 gamemode-dev libxcb-cursor-dev
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Qt 6.11.2
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.11.2'
+          modules: qtimageformats qtnetworkauth
+          setup-python: false
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@16db45a70b5905ad596941b223469bc86a56901e
+          cache: true
+
+      - name: Set Qt environment
+        run: |
+          echo "Qt6_DIR=$QT_ROOT_DIR" >> "$GITHUB_ENV"
+          echo "QT_PLUGIN_PATH=$QT_ROOT_DIR/plugins" >> "$GITHUB_ENV"
+
+      - name: Install AppImage tools
+        run: |
+          mkdir -p "$HOME/bin"
+          gh release download --repo VHSgunzo/sharun --pattern "sharun-${{ matrix.arch }}-aio" --output "$HOME/bin/sharun"
+          gh release download continuous --repo DioEgizio/go-appimage --pattern "mkappimage-*-${{ matrix.arch }}.AppImage" --output "$HOME/bin/mkappimage"
+          chmod +x "$HOME/bin"/*
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Configure
+        run: |
+          cmake --preset ci \
+            -D VCPKG_HOST_TRIPLET="$VCPKG_HOST_TRIPLET" \
+            -D VCPKG_TARGET_TRIPLET="$VCPKG_TARGET_TRIPLET"
+
+      - name: Build
+        run: cmake --build --preset ci --config "$BUILD_TYPE"
+
+      - name: Package AppImage
+        run: |
+          cmake --install build --config "$BUILD_TYPE" --prefix "$INSTALL_APPIMAGE_DIR"
+
+          rm -rf "$QT_PLUGIN_PATH"/{printsupport,sqldrivers,help,designer,qmltooling,qmlls,qmllint}
+          rm -rf "$QT_PLUGIN_PATH"/platformthemes/libqgtk3.so
+
+          UBUNTU_LIB_PATH="/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/"
+          sharun lib4bin \
+            --hard-links \
+            --with-hooks \
+            --dst-dir "$INSTALL_APPIMAGE_DIR" \
+            "$INSTALL_APPIMAGE_DIR"/bin/* "$QT_PLUGIN_PATH"/*/*.so \
+            "$UBUNTU_LIB_PATH/libssl.so.3"
+
+          find "$INSTALL_APPIMAGE_DIR" -name '*gamemode*' -exec rm {} +
+          echo "PRISMLAUNCHER_DISABLE_GLVULKAN=1" >> "$INSTALL_APPIMAGE_DIR"/.env
+          echo "QT_QPA_PLATFORMTHEME=xdgdesktopportal" >> "$INSTALL_APPIMAGE_DIR"/.env
+          ln -s org.prismlauncher.PrismLauncher.metainfo.xml "$INSTALL_APPIMAGE_DIR"/share/metainfo/org.prismlauncher.PrismLauncher.appdata.xml
+          ln -s share/applications/org.prismlauncher.PrismLauncher.desktop "$INSTALL_APPIMAGE_DIR"
+          ln -s share/icons/hicolor/256x256/apps/org.prismlauncher.PrismLauncher.png "$INSTALL_APPIMAGE_DIR"
+          mv "$INSTALL_APPIMAGE_DIR"/{sharun,AppRun}
+
+          mkappimage "$INSTALL_APPIMAGE_DIR" "PrismLauncher-modernized-Linux-${{ matrix.arch }}.AppImage"
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: appimage-${{ matrix.arch }}
+          path: PrismLauncher-modernized-Linux-${{ matrix.arch }}.AppImage
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download AppImages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: appimage-*
+          merge-multiple: true
+          path: dist
+
+      - name: Create or update release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.0' }}
+          name: Prism Launcher Modernized ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.0' }}
+          make_latest: true
+          files: |
+            dist/*.AppImage
+            PKGBUILD
+            install-arch.sh
+            ARCH_LINUX.md
